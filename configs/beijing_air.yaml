@@ -1,0 +1,65 @@
+dataset: beijing_air
+source_url: "https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip"
+target_col: "PM2.5"
+primary_station: "Aotizhongxin"
+# Spatial neighbors strictly exclude cross-site transfer targets (Huairou, Shunyi)
+# so that Aotizhongxin transfer models never leak target station observations.
+spatial_neighbors:
+  - "Dongsi"
+  - "Guanyuan"
+  - "Wanliu"
+cross_site_stations:
+  - "Huairou"
+  - "Shunyi"
+
+splits:
+  train_start: "2013-03-01 00:00:00"
+  train_end: "2015-08-31 23:00:00"
+  val_start: "2015-09-01 00:00:00"
+  val_end: "2015-11-30 23:00:00"
+  calib_start: "2015-12-01 00:00:00"
+  calib_end: "2016-02-29 23:00:00"
+  test_start: "2016-03-01 00:00:00"
+  test_end: "2017-02-28 23:00:00"
+
+horizons: [1, 6, 12, 24]
+lookback_window: 96
+seeds: [42, 1024, 2026]
+
+features:
+  exogenous_numeric: ["PM10", "SO2", "NO2", "CO", "O3", "TEMP", "PRES", "DEWP", "RAIN", "WSPM"]
+  wind_dir_col: "wd"
+  lags: [0, 1, 2, 3, 6, 12, 24, 48, 168]
+  rolling_windows: [6, 24, 72]
+  spatial_lags: [0, 1, 3]
+
+training:
+  oof_folds: 3
+  oof_min_train_frac: 0.45
+  oof_inner_val_frac: 0.15
+  deep_epochs: 25
+  deep_batch_size: 128
+  deep_lr: 0.001
+  deep_patience: 5
+  lgbm_params:
+    n_estimators: 600
+    learning_rate: 0.04
+    num_leaves: 31
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    min_child_samples: 30
+    n_jobs: -1
+
+conformal:
+  alpha: 0.10
+  sensitivity_alphas: [0.05, 0.20]
+  window_size: 720
+  decay_rho: 0.995
+  aci_gamma_default: 0.01
+  aci_gammas_grid: [0.005, 0.01, 0.02, 0.05]
+  clip_bounds: [0.005, 0.995]
+  scale_eps: 1.0
+  rolling_eval_window: 720
+  bootstrap_block_len: 24
+  bootstrap_reps: 1000

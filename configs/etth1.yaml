@@ -1,0 +1,43 @@
+dataset: etth1
+source_url: "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv"
+proxy_url: "http://127.0.0.1:7890"
+target_col: "OT"
+all_channels: ["HUFL", "HULL", "MUFL", "MULL", "LUFL", "LULL", "OT"]
+# Official Informer / DLinear / PatchTST 12/4/4 30-day months = 14,400 hours;
+# remaining tail (3,020 hours) truncated identically in both protocols and documented.
+total_used_hours: 14400
+
+protocol_e1_official:
+  train_slice: [0, 8640]
+  val_slice: [8640, 11520]
+  test_slice: [11520, 14400]
+  lookback_window: 96
+  horizons: [24, 96]
+  seeds: [42, 1024, 2026]
+  deep_epochs: 25
+  deep_batch_size: 64
+  deep_lr: 0.001
+  deep_patience: 5
+
+protocol_e2_conformal:
+  train_slice: [0, 8640]
+  val_slice: [8640, 10080]
+  calib_slice: [10080, 11520]
+  test_slice: [11520, 14400]
+  lookback_window: 96
+  horizons: [1, 6, 24]
+  seeds: [42, 1024, 2026]
+  lags: [0, 1, 2, 3, 6, 12, 24, 48, 168]
+  rolling_windows: [6, 24, 72]
+  rolling_eval_windows: [168, 336]
+
+conformal:
+  alpha: 0.10
+  window_size: 480
+  decay_rho: 0.995
+  aci_gamma_default: 0.01
+  aci_gammas_grid: [0.005, 0.01, 0.02, 0.05]
+  clip_bounds: [0.005, 0.995]
+  scale_eps: 0.5
+  bootstrap_block_len: 24
+  bootstrap_reps: 1000
